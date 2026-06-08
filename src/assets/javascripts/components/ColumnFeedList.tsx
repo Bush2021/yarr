@@ -36,6 +36,7 @@ interface ColumnFeedListProps {
   selectedFeedId: Signal<number | null>;
   requiresAuth: boolean;
   onShowShortcuts: () => void;
+  onShowManageFeeds: () => void;
 }
 
 export default function ColumnFeedList({
@@ -44,6 +45,7 @@ export default function ColumnFeedList({
   selectedFeedId,
   requiresAuth,
   onShowShortcuts,
+  onShowManageFeeds,
 }: ColumnFeedListProps) {
   const { t } = useI18n();
   const { feed, filter } = settings.values;
@@ -253,6 +255,7 @@ export default function ColumnFeedList({
           onFetchAllFeeds={fetchAllFeeds}
           onImportOPML={importOPML}
           onShowNewFeed={() => (showNewFeed.value = true)}
+          onShowManageFeeds={onShowManageFeeds}
         />
       </div>
       <div class="d-flex flex-column overflow-auto border-top flex-grow-1">
