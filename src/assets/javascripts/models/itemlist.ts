@@ -240,6 +240,7 @@ export const ItemListModel = createModel(
       canPrev,
       canNext,
       item,
+      load,
       loadMore,
       markAllRead,
       setStatus,

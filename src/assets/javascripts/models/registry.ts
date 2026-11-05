@@ -20,7 +20,9 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
   const folders = signal<Folder[]>([]);
   const feedStats = signal<Record<number, FeedStat>>({});
   const feedErrors = signal<Record<number, string>>({});
-  const loadingFeeds = signal(0);
+  const scheduledRefreshes = signal(0);
+  const singleRefreshes = signal(0);
+  const loadingFeeds = computed(() => scheduledRefreshes.value + singleRefreshes.value);
   const refreshAvailable = signal(true);
 
   let statsTimer: ReturnType<typeof setTimeout> | undefined;
@@ -88,7 +90,7 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
       return;
     }
 
-    loadingFeeds.value = data.running;
+    scheduledRefreshes.value = data.running;
     refreshAvailable.value = data.refresh;
     if (data.running) statsTimer = setTimeout(refreshStats, 500);
 
@@ -105,6 +107,19 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
     feedErrors.value = errors;
   }
 
+  async function refreshFeed(id: number) {
+    singleRefreshes.value++;
+    const [err] = await to(api.feeds.refresh_one(id));
+    singleRefreshes.value--;
+    if (err) {
+      onError?.(err, "fail_refresh");
+      return false;
+    }
+    refresh();
+    refreshStats();
+    return true;
+  }
+
   return {
     feeds,
     folders,
@@ -115,6 +130,7 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
     foldersById,
     stats,
     refresh,
+    refreshFeed,
     refreshStats,
     adjustStats,
   };
