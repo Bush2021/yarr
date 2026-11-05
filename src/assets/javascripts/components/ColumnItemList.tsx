@@ -275,6 +275,11 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
     registry.refreshStats();
   };
 
+  const refreshFeed = async (feed: Feed) => {
+    const ok = await registry.refreshFeed(feed.id);
+    if (ok && currentFeed.value?.id === feed.id) itemList.load();
+  };
+
   const deleteFeed = async (feed: Feed) => {
     if (!confirm(t("confirm_delete", { name: feed.title }))) return;
     const [err] = await to(api.feeds.delete(feed.id));
@@ -388,6 +393,7 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
             onUpdateLink={updateFeedLink}
             onMove={moveFeed}
             onMoveToNewFolder={moveFeedToNewFolder}
+            onRefresh={refreshFeed}
             onDelete={deleteFeed}
           />
         ) : currentFolder.value ? (

@@ -11,6 +11,7 @@ interface DropdownItemListFeedProps {
   onUpdateLink: (feed: Feed) => void;
   onMove: (feed: Feed, folderId: number | null) => void;
   onMoveToNewFolder: (feed: Feed) => void;
+  onRefresh: (feed: Feed) => void;
   onDelete: (feed: Feed) => void;
 }
 
@@ -78,6 +79,13 @@ export default function DropdownItemList(props: DropdownItemListProps) {
       </button>
       {props.type === "feed" && (
         <>
+          <button
+            type="button"
+            className="c-dropdown-item w-100 text-start d-flex gap-1"
+            onClick={() => props.onRefresh(props.feed)}>
+            <Icon className="me-1" name="rotate-cw" />
+            {t("refresh_feeds")}
+          </button>
           {props.feed.feed_link && (
             <button
               type="button"
